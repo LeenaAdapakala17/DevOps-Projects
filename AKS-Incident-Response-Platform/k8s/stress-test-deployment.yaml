@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: memory-leak-simulator
+  namespace: incident-demo
+  labels:
+    app: memory-leak-simulator
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: memory-leak-simulator
+  template:
+    metadata:
+      labels:
+        app: memory-leak-simulator
+    spec:
+      containers:
+      - name: stress-container
+        image: polinux/stress
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "100Mi"  # Low limit for easy OOM
+            cpu: "200m"
+        command: ["sleep"]
+        args: ["3600"]  # Sleep for 1 hour, we'll exec into it later
+      - name: web-server
+        image: nginx:alpine
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            memory: "32Mi"
+            cpu: "25m"
+          limits:
+            memory: "64Mi"
+            cpu: "100m"

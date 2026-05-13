@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: memory-leak-service
+  namespace: incident-demo
+  labels:
+    app: memory-leak-app
+spec:
+  selector:
+    app: memory-leak-app
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8080
+  type: LoadBalancer
